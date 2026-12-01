@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrainSpark — Interactive Online Quiz</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; font-family: "Plus Jakarta Sans", sans-serif; }
+  body {
+    margin: 0; min-height: 100vh; color: #1e293b; padding: 24px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 50%, #fdf2f8 100%);
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+
+  /* LIGHT HERO BANNER */
+  .hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 24px;
+    padding: 28px 36px; margin-bottom: 24px;
+    box-shadow: 0 12px 30px -8px rgba(99, 102, 241, 0.12);
+  }
+  .hero-badge {
+    display: inline-block; padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 800;
+    background: #e0e7ff; color: #4f46e5; margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0 0 8px 0; font-size: 36px; font-weight: 800;
+    background: linear-gradient(135deg, #4f46e5, #0284c7, #db2777);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p { margin: 0; color: #64748b; font-size: 15px; max-width: 540px; line-height: 1.55; }
+  .hero-art { width: 165px; height: 125px; flex-shrink: 0; }
+
+  .grid { display: grid; grid-template-columns: 2.1fr 1fr; gap: 24px; }
+  .card {
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+    border: 1px solid #e2e8f0; border-radius: 24px; padding: 30px;
+    box-shadow: 0 15px 35px -10px rgba(15, 23, 42, 0.08);
+  }
+
+  /* START SCREEN ILLUSTRATION CARD */
+  .welcome-box {
+    text-align: center; padding: 10px 0 20px;
+  }
+  .welcome-img { width: 180px; height: 130px; margin: 0 auto 14px; display: block; }
+
+  input {
+    width: 100%; padding: 15px 18px; border-radius: 14px; border: 2px solid #cbd5e1;
+    background: #f8fafc; color: #0f172a; font-size: 15px; margin-bottom: 16px; outline: none;
+    transition: 0.2s;
+  }
+  input:focus { border-color: #4f46e5; background: #ffffff; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12); }
+
+  /* VIBRANT LIGHT-MODE BUTTONS */
+  .btn {
+    background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+    color: white; border: none; padding: 15px 24px; border-radius: 14px;
+    font-weight: 700; font-size: 15px; cursor: pointer; width: 100%;
+    box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.35); transition: 0.2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 25px -5px rgba(79, 70, 229, 0.48); }
+  .btn-prev { background: #f1f5f9; color: #475569; box-shadow: none; border: 1px solid #cbd5e1; }
+  .btn-prev:hover { background: #e2e8f0; box-shadow: none; }
+  .btn-submit { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.35); }
+
+  .p-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 14px 0 22px; }
+  .p-fill { height: 100%; background: linear-gradient(90deg, #4f46e5, #06b6d4); width: 5%; transition: width 0.35s ease; }
+
+  .opt {
+    display: flex; align-items: center; padding: 15px 18px; margin: 10px 0;
+    background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px;
+    cursor: pointer; transition: 0.2s; color: #1e293b; font-weight: 500;
+  }
+  .opt:hover { border-color: #6366f1; background: #eef2ff; transform: translateX(4px); }
+  .opt-badge {
+    width: 34px; height: 34px; border-radius: 10px; background: #e0e7ff;
+    display: flex; align-items: center; justify-content: center; font-weight: 800;
+    margin-right: 14px; color: #4f46e5; flex-shrink: 0;
+  }
+  .right { background: #ecfdf5 !important; border-color: #10b981 !important; color: #065f46; }
+  .right .opt-badge { background: #10b981; color: white; }
+  .wrong { background: #fef2f2 !important; border-color: #ef4444 !important; color: #991b1b; }
+  .wrong .opt-badge { background: #ef4444; color: white; }
+
+  .msg { padding: 14px 18px; border-radius: 14px; margin-top: 14px; font-weight: 600; font-size: 14px; }
+
+  .palette { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 20px; }
+  .dot {
+    padding: 7px 0; text-align: center; border-radius: 9px; font-size: 12px; font-weight: 700;
+    background: #f1f5f9; color: #64748b; cursor: pointer; border: 1.5px solid #e2e8f0;
+  }
+  .dot.ok, 
+  
+  .dot.curr { border-color: #4f46e5; color: #4f46e5; background: #eef2ff; }
+
+  .lb-item {
+    display: flex; justify-content: space-between; align-items: center; padding: 12px 15px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 10px;
+  }
+  .rev {
+    padding: 14px; margin: 10px 0; border-radius: 14px; background: #fef2f2;
+    border-left: 4px solid #ef4444; font-size: 14px; line-height: 1.5; color: #1e293b;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- TOP LIGHT HERO BANNER -->
+  <div class="hero">
+    <div>
+      <span class="hero-badge">✨ BRAINSPARK • REAL-TIME JAVA QUIZ</span>
+      <h1>BrainSpark Arena</h1>
+      <p>Sharpen your Java & Web Engineering skills with 20 interactive questions, instant answer explanations, and live leaderboard rankings.</p>
+    </div>
+    <!-- Light-Mode Brain & Trophy Illustration -->
+    <svg class="hero-art" viewBox="0 0 220 150" fill="none" xmlns="http://w3.org">
+      <rect x="15" y="15" width="190" height="120" rx="24" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="3"/>
+      <circle cx="70" cy="75" r="30" fill="#4F46E5"/>
+      <path d="M58 75L66 83L84 65" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="115" y="54" width="68" height="12" rx="6" fill="#818CF8"/>
+      <rect x="115" y="74" width="48" height="10" rx="5" fill="#A5B4FC"/>
+      <rect x="115" y="92" width="58" height="10" rx="5" fill="#38BDF8"/>
+      <circle cx="185" cy="30" r="12" fill="#FBBF24"/>
+    </svg>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div id="s1" class="welcome-box">
+        <!-- Welcome Illustration -->
+        <svg class="welcome-img" viewBox="0 0 200 140" fill="none" xmlns="http://w3.org">
+          <rect x="30" y="15" width="140" height="110" rx="20" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="3"/>
+          <circle cx="100" cy="58" r="24" fill="#0EA5E9"/>
+          <text x="100" y="67" text-anchor="middle" fill="white" font-size="26" font-weight="800">?</text>
+          <rect x="55" y="94" width="90" height="14" rx="7" fill="#38BDF8"/>
+        </svg>
+        <h2 style="margin:0 0 8px 0; font-size:24px; color:#0f172a;">Welcome to BrainSpark!</h2>
+        <p style="color:#64748b; margin:0 auto 20px; max-width:420px;">Enter your name to begin the 20-question challenge. If you miss a question, we will immediately highlight the right answer!</p>
+        <input id="uname" placeholder="Enter your full name..." />
+        <button class="btn" onclick="start()">🚀 Start BrainSpark Quiz</button>
+      </div>
+
+      <div id="s2" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="prog" style="font-weight:800; color:#4f46e5; font-size:15px;"></span>
+          <span id="tmr" style="background:#fef3c7; color:#b45309; padding:6px 14px; border-radius:99px; font-weight:700; font-size:14px;">⏱ 0s</span>
+        </div>
+        <div class="p-bar"><div id="pfill" class="p-fill"></div></div>
+        <h3 id="qtxt" style="font-size:20px; line-height:1.45; margin-bottom:18px; color:#0f172a;"></h3>
+        <div id="opts"></div>
+        <div id="fb" class="msg hidden"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px;">
+          <button class="btn btn-prev" onclick="nav(-1)">← Previous</button>
+          <button id="nxt" class="btn" onclick="nav(1)">Next Question →</button>
+          <button id="sub" class="btn btn-submit hidden" onclick="finish()">✓ Submit Quiz</button>
+        </div>
+        <div class="palette" id="pal"></div>
+      </div>
+
+      <div id="s3" class="hidden">
+        <!-- Trophy Illustration -->
+        <div style="text-align:center; margin-bottom:12px;">
+          <svg width="90" height="90" viewBox="0 0 100 100" fill="none" xmlns="http://w3.org">
+            <circle cx="50" cy="50" r="45" fill="#FEF3C7"/>
+            <path d="M32 30H68V48C68 57.9411 59.9411 66 50 66C40.0589 66 32 57.9411 32 48V30Z" fill="#F59E0B"/>
+            <rect x="44" y="66" width="12" height="12" fill="#D97706"/>
+            <rect x="35" y="78" width="30" height="7" rx="3.5" fill="#B45309"/>
+          </svg>
+        </div>
+        <h1 id="res" style="margin:0 0 14px 0; font-size:28px; text-align:center; color:#0f172a;"></h1>
+        <h3 style="color:#dc2626; margin-bottom:10px;">📌 Where You Got Stuck & Right Answers:</h3>
+        <div id="revlist" style="max-height:340px; overflow-y:auto; padding-right:4px;"></div>
+        <button class="btn" style="margin-top:18px;" onclick="location.reload()">🔄 Play BrainSpark Again</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 style="margin:0; font-size:20px; color:#0f172a;">🏆 Live Leaderboard</h2>
+        <span style="font-size:12px; color:#059669; font-weight:700; background:#d1fae5; padding:4px 10px; border-radius:99px;">● LIVE</span>
+      </div>
+      <div id="lb" style="color:#64748b; font-size:14px;">No scores yet — be the first!</div>
+    </div>
+  </div>
+</div>
+<script>
+const Q = [
+  ["1. Keyword to inherit a class in Java?", ["implements","extends","inherits","super"], 1],
+  ["2. Default value of boolean in Java?", ["true","0","false","null"], 2],
+  ["3. Collection storing unique elements only?", ["ArrayList","LinkedList","HashSet","Vector"], 2],
+  ["4. Entry point method of a Java program?", ["start()","run()","init()","main()"], 3],
+  ["5. What does JVM stand for?", ["Java Virtual Machine","Java Variable Method","Joint Virtual Module","Java Verified Mode"], 0],
+  ["6. Keyword preventing method override?", ["static","abstract","final","private"], 2],
+  ["7. Size of an int variable in Java?", ["16-bit","32-bit","64-bit","8-bit"], 1],
+  ["8. Exception thrown on divide by zero?", ["NullPointerException","ArithmeticException","IOException","NumberFormatException"], 1],
+  ["9. OOP concept hiding internal details?", ["Polymorphism","Inheritance","Abstraction","Overloading"], 2],
+  ["10. Package containing Scanner class?", ["java.io","java.lang","java.util","java.net"], 2],
+  ["11. Parent class of all Java classes?", ["Main","System","Object","Class"], 2],
+  ["12. Loop guaranteed to run at least once?", ["for","while","do-while","for-each"], 2],
+  ["13. Keyword used to create an object?", ["class","new","create","this"], 1],
+  ["14. Modifier visible only inside same class?", ["public","protected","default","private"], 3],
+  ["15. How to compare two String contents?", ["==","equals()","compare()","match()"], 1],
+  ["16. Interface implemented by ArrayList?", ["Set","Map","List","Queue"], 2],
+  ["17. What does SQL stand for?", ["Structured Query Language","Simple Query Logic","System Queue","Standard Query"], 0],
+  ["18. HTTP method used to submit data?", ["GET","POST","DELETE","HEAD"], 1],
+  ["19. Which is NOT a Java primitive type?", ["int","float","String","boolean"], 2],
+  ["20. Default port for local web apps?", ["3000","8080","5000","4200"], 1]
+];
+let idx = 0, ans = {}, sec = 0, tmr;
+
+async function loadLB() {
+  try {
+    let d = await (await fetch("/api/score")).json();
+    d.sort((a,b) => b.s - a.s || a.t - b.t);
+    const medals = ["🥇", "🥈", "🥉"];
+    document.getElementById("lb").innerHTML = d.length ? d.map((x,i) => `
+      <div class="lb-item">
+        <div><span style="margin-right:8px;">${medals[i] || "#" + (i+1)}</span><b style="color:#0f172a;">${x.n}</b> <span style="font-size:12px;color:#64748b;">(${x.t}s)</span></div>
+        <span style="font-weight:800; color:#4f46e5;">${x.s}/20</span>
+      </div>`).join("") : "No scores yet — be the first!";
+  } catch(e) {}
+}
+loadLB(); setInterval(loadLB, 3000);
+
+function start() {
+  if (!document.getElementById("uname").value.trim()) return alert("Please enter your name first!");
+  document.getElementById("s1").classList.add("hidden");
+  document.getElementById("s2").classList.remove("hidden");
+  tmr = setInterval(() => { sec++; document.getElementById("tmr").innerText = "⏱ " + sec + "s"; }, 1000);
+  show();
+}
+
+function show() {
+  let [q, opts, corr] = Q[idx];
+  let pick = ans[idx];
+  document.getElementById("prog").innerText = `Question ${idx+1} of 20`;
+  document.getElementById("pfill").style.width = `${((idx+1)/20)*100}%`;
+  document.getElementById("qtxt").innerText = q;
+  document.getElementById("opts").innerHTML = opts.map((o, i) => {
+    let c = pick !== undefined ? (i === corr ? "right" : (i === pick ? "wrong" : "")) : "";
+    return `<div class="opt ${c}" onclick="choose(${i})"><div class="opt-badge">${["A","B","C","D"][i]}</div><div>${o}</div></div>`;
+  }).join("");
+
+  let fb = document.getElementById("fb");
+  if (pick !== undefined) {
+    fb.classList.remove("hidden");
+    fb.style.background = pick === corr ? "#ecfdf5" : "#fef2f2";
+    fb.style.color = pick === corr ? "#065f46" : "#991b1b";
+    fb.style.border = pick === corr ? "1.5px solid #10b981" : "1.5px solid #ef4444";
+    fb.innerHTML = pick === corr ? "✅ Spot on! That is the right answer." : `❌ Incorrect! The right answer is: <b style="color:#059669">${["A","B","C","D"][corr]}. ${opts[corr]}</b>`;
+  } else fb.classList.add("hidden");
+
+  document.getElementById("pal").innerHTML = Q.map((_, i) => {
+    let cls = ans[i] !== undefined ? (ans[i] === Q[i] ? "ok" : "bad") : "";
+    return `<div class="dot ${cls} ${i===idx?"curr":""}" onclick="jump(${i})">${i+1}</div>`;
+  }).join("");
+
+  document.getElementById("nxt").classList.toggle("hidden", idx === 19);
+  document.getElementById("sub").classList.toggle("hidden", idx !== 19);
+}
+
+function choose(i) { if (ans[idx] === undefined) { ans[idx] = i; show(); } }
+function jump(i) { idx = i; show(); }
+function nav(d) { if (idx+d >= 0 && idx+d < 20) { idx += d; show(); } }
+
+async function finish() {
+  clearInterval(tmr);
+  let score = 0, wrongHtml = "";
+  Q.forEach(([q, opts, corr], i) => {
+    if (ans[i] === corr) score++;
+    else wrongHtml += `<div class="rev"><b>${q}</b><br>Your pick: <span style="color:#dc2626; font-weight:700;">${ans[i]!==undefined?opts[ans[i]]:"Skipped"}</span> &nbsp;|&nbsp; Right answer: <b style="color:#059669">${opts[corr]}</b></div>`;
+  });
+  await fetch("/api/score", { method: "POST", body: JSON.stringify({ n: document.getElementById("uname").value, s: score, t: sec }) });
+  document.getElementById("s2").classList.add("hidden");
+  document.getElementById("s3").classList.remove("hidden");
+  document.getElementById("res").innerText = `🎉 Score: ${score} / 20 (${sec}s)`;
+  document.getElementById("revlist").innerHTML = wrongHtml || "<p style='color:#059669; font-weight:700; text-align:center;'>🏆 100% Perfect! You did not get stuck on any question!</p>";
+  loadLB();
+}
+</script>
+</body>
+</html>
