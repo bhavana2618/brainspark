@@ -32,7 +32,7 @@
   .hero p { margin: 0; color: #64748b; font-size: 15px; max-width: 540px; line-height: 1.55; }
   .hero-art { width: 165px; height: 125px; flex-shrink: 0; }
 
-  .grid { display: grid; grid-template-columns: 2.1fr 1fr; gap: 24px; }
+  .grid { max-width: 820px; margin: 0 auto; }
   .card {
     background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
     border: 1px solid #e2e8f0; border-radius: 24px; padding: 30px;
@@ -178,107 +178,3 @@
 
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h2 style="margin:0; font-size:20px; color:#0f172a;">🏆 Live Leaderboard</h2>
-        <span style="font-size:12px; color:#059669; font-weight:700; background:#d1fae5; padding:4px 10px; border-radius:99px;">● LIVE</span>
-      </div>
-      <div id="lb" style="color:#64748b; font-size:14px;">No scores yet — be the first!</div>
-    </div>
-  </div>
-</div>
-<script>
-const Q = [
-  ["1. Keyword to inherit a class in Java?", ["implements","extends","inherits","super"], 1],
-  ["2. Default value of boolean in Java?", ["true","0","false","null"], 2],
-  ["3. Collection storing unique elements only?", ["ArrayList","LinkedList","HashSet","Vector"], 2],
-  ["4. Entry point method of a Java program?", ["start()","run()","init()","main()"], 3],
-  ["5. What does JVM stand for?", ["Java Virtual Machine","Java Variable Method","Joint Virtual Module","Java Verified Mode"], 0],
-  ["6. Keyword preventing method override?", ["static","abstract","final","private"], 2],
-  ["7. Size of an int variable in Java?", ["16-bit","32-bit","64-bit","8-bit"], 1],
-  ["8. Exception thrown on divide by zero?", ["NullPointerException","ArithmeticException","IOException","NumberFormatException"], 1],
-  ["9. OOP concept hiding internal details?", ["Polymorphism","Inheritance","Abstraction","Overloading"], 2],
-  ["10. Package containing Scanner class?", ["java.io","java.lang","java.util","java.net"], 2],
-  ["11. Parent class of all Java classes?", ["Main","System","Object","Class"], 2],
-  ["12. Loop guaranteed to run at least once?", ["for","while","do-while","for-each"], 2],
-  ["13. Keyword used to create an object?", ["class","new","create","this"], 1],
-  ["14. Modifier visible only inside same class?", ["public","protected","default","private"], 3],
-  ["15. How to compare two String contents?", ["==","equals()","compare()","match()"], 1],
-  ["16. Interface implemented by ArrayList?", ["Set","Map","List","Queue"], 2],
-  ["17. What does SQL stand for?", ["Structured Query Language","Simple Query Logic","System Queue","Standard Query"], 0],
-  ["18. HTTP method used to submit data?", ["GET","POST","DELETE","HEAD"], 1],
-  ["19. Which is NOT a Java primitive type?", ["int","float","String","boolean"], 2],
-  ["20. Default port for local web apps?", ["3000","8080","5000","4200"], 1]
-];
-let idx = 0, ans = {}, sec = 0, tmr;
-
-async function loadLB() {
-  try {
-    let d = await (await fetch("/api/score")).json();
-    d.sort((a,b) => b.s - a.s || a.t - b.t);
-    const medals = ["🥇", "🥈", "🥉"];
-    document.getElementById("lb").innerHTML = d.length ? d.map((x,i) => `
-      <div class="lb-item">
-        <div><span style="margin-right:8px;">${medals[i] || "#" + (i+1)}</span><b style="color:#0f172a;">${x.n}</b> <span style="font-size:12px;color:#64748b;">(${x.t}s)</span></div>
-        <span style="font-weight:800; color:#4f46e5;">${x.s}/20</span>
-      </div>`).join("") : "No scores yet — be the first!";
-  } catch(e) {}
-}
-loadLB(); setInterval(loadLB, 3000);
-
-function start() {
-  if (!document.getElementById("uname").value.trim()) return alert("Please enter your name first!");
-  document.getElementById("s1").classList.add("hidden");
-  document.getElementById("s2").classList.remove("hidden");
-  tmr = setInterval(() => { sec++; document.getElementById("tmr").innerText = "⏱ " + sec + "s"; }, 1000);
-  show();
-}
-
-function show() {
-  let [q, opts, corr] = Q[idx];
-  let pick = ans[idx];
-  document.getElementById("prog").innerText = `Question ${idx+1} of 20`;
-  document.getElementById("pfill").style.width = `${((idx+1)/20)*100}%`;
-  document.getElementById("qtxt").innerText = q;
-  document.getElementById("opts").innerHTML = opts.map((o, i) => {
-    let c = pick !== undefined ? (i === corr ? "right" : (i === pick ? "wrong" : "")) : "";
-    return `<div class="opt ${c}" onclick="choose(${i})"><div class="opt-badge">${["A","B","C","D"][i]}</div><div>${o}</div></div>`;
-  }).join("");
-
-  let fb = document.getElementById("fb");
-  if (pick !== undefined) {
-    fb.classList.remove("hidden");
-    fb.style.background = pick === corr ? "#ecfdf5" : "#fef2f2";
-    fb.style.color = pick === corr ? "#065f46" : "#991b1b";
-    fb.style.border = pick === corr ? "1.5px solid #10b981" : "1.5px solid #ef4444";
-    fb.innerHTML = pick === corr ? "✅ Spot on! That is the right answer." : `❌ Incorrect! The right answer is: <b style="color:#059669">${["A","B","C","D"][corr]}. ${opts[corr]}</b>`;
-  } else fb.classList.add("hidden");
-
-  document.getElementById("pal").innerHTML = Q.map((_, i) => {
-    let cls = ans[i] !== undefined ? (ans[i] === Q[i] ? "ok" : "bad") : "";
-    return `<div class="dot ${cls} ${i===idx?"curr":""}" onclick="jump(${i})">${i+1}</div>`;
-  }).join("");
-
-  document.getElementById("nxt").classList.toggle("hidden", idx === 19);
-  document.getElementById("sub").classList.toggle("hidden", idx !== 19);
-}
-
-function choose(i) { if (ans[idx] === undefined) { ans[idx] = i; show(); } }
-function jump(i) { idx = i; show(); }
-function nav(d) { if (idx+d >= 0 && idx+d < 20) { idx += d; show(); } }
-
-async function finish() {
-  clearInterval(tmr);
-  let score = 0, wrongHtml = "";
-  Q.forEach(([q, opts, corr], i) => {
-    if (ans[i] === corr) score++;
-    else wrongHtml += `<div class="rev"><b>${q}</b><br>Your pick: <span style="color:#dc2626; font-weight:700;">${ans[i]!==undefined?opts[ans[i]]:"Skipped"}</span> &nbsp;|&nbsp; Right answer: <b style="color:#059669">${opts[corr]}</b></div>`;
-  });
-  await fetch("/api/score", { method: "POST", body: JSON.stringify({ n: document.getElementById("uname").value, s: score, t: sec }) });
-  document.getElementById("s2").classList.add("hidden");
-  document.getElementById("s3").classList.remove("hidden");
-  document.getElementById("res").innerText = `🎉 Score: ${score} / 20 (${sec}s)`;
-  document.getElementById("revlist").innerHTML = wrongHtml || "<p style='color:#059669; font-weight:700; text-align:center;'>🏆 100% Perfect! You did not get stuck on any question!</p>";
-  loadLB();
-}
-</script>
-</body>
-</html>
